@@ -1,0 +1,1129 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<title>Grace Glove Builder Guide</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700&family=Oswald:wght@500;600;700&family=JetBrains+Mono:wght@400;500&display=swap">
+<style>
+/* Layout: three-pane docs reader. Sticky top bar, left nav by area, centered article (~70ch), right "On this page" rail. */
+:root {
+  --paper: #fafaf8;
+  --panel: #f1f1ee;
+  --ink: #111114;
+  --muted: #5d5d66;
+  --line: #e2e2dd;
+  --accent: #9f8561;
+  --accent-ink: #7a5c33;
+  --accent-soft: #f3ebdd;
+  --code-bg: #f0f0ec;
+  --mark: #e4ff9e;
+  --note: #e9eef2;  --note-line: #50707f;
+  --tip: #eef7dc;   --tip-line: #4c6b1f;
+  --warn: #fbe7dd;  --warn-line: #a3461f;
+  --shadow: 0 18px 50px rgba(7, 7, 11, .18);
+
+  --font-display: "Oswald", "Montserrat", "Helvetica Neue", Arial, sans-serif;
+  --font-body: "Montserrat", "Helvetica Neue", Arial, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, "SFMono-Regular", Menlo, monospace;
+
+  --top: 58px;
+  --nav-w: 270px;
+  --toc-w: 220px;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --paper: #0b0b0f; --panel: #141419; --ink: #ececef; --muted: #a2a2ab; --line: #26262e;
+    --accent: #d1ba98; --accent-ink: #dcc9ab; --accent-soft: #2b2419; --code-bg: #17171d; --mark: #4a5a12;
+    --note: #141c21; --note-line: #86a9b8; --tip: #18200e; --tip-line: #baff29; --warn: #26150e; --warn-line: #f4815d;
+    --shadow: 0 18px 50px rgba(0, 0, 0, .5);
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --paper: #0b0b0f; --panel: #141419; --ink: #ececef; --muted: #a2a2ab; --line: #26262e;
+  --accent: #d1ba98; --accent-ink: #dcc9ab; --accent-soft: #2b2419; --code-bg: #17171d; --mark: #4a5a12;
+  --note: #141c21; --note-line: #86a9b8; --tip: #18200e; --tip-line: #baff29; --warn: #26150e; --warn-line: #f4815d;
+  --shadow: 0 18px 50px rgba(0, 0, 0, .5);
+  color-scheme: dark;
+}
+
+* { box-sizing: border-box; }
+html { scroll-padding-top: calc(var(--top) + 24px); }
+body {
+  margin: 0; background: var(--paper); color: var(--ink);
+  font: 15px/1.65 var(--font-body);
+  -webkit-font-smoothing: antialiased;
+}
+body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-area-inset-top, 0px); z-index: 10; background: var(--paper); }
+a { color: var(--accent-ink); text-decoration-thickness: 1px; text-underline-offset: 3px; }
+a:hover { color: var(--accent); }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: 3px; }
+
+/* Top bar */
+.topbar {
+  position: sticky; top: env(safe-area-inset-top, 0px); z-index: 20;
+  height: var(--top); display: flex; align-items: center; gap: 16px;
+  padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px));
+  background: color-mix(in srgb, var(--paper) 92%, transparent);
+  backdrop-filter: blur(8px);
+  border-bottom: 1px solid var(--line);
+}
+.brand { display: flex; align-items: baseline; gap: 10px; text-decoration: none; color: var(--ink); white-space: nowrap; }
+.brand b { font: 700 17px/1 var(--font-display); letter-spacing: .01em; text-transform: uppercase; }
+.brand span { font-size: 11px; letter-spacing: .16em; text-transform: uppercase; color: var(--muted); }
+.menu-btn { display: none; }
+.icon-btn {
+  display: inline-grid; place-items: center; width: 36px; height: 36px; border-radius: 8px;
+  border: 1px solid var(--line); background: var(--paper); color: var(--ink); cursor: pointer;
+}
+.search-btn {
+  margin-left: auto; display: flex; align-items: center; gap: 10px;
+  width: min(360px, 100%); height: 36px; padding-inline: 12px;
+  border: 1px solid var(--line); border-radius: 8px; background: var(--panel); color: var(--muted);
+  font: 14px var(--font-body); cursor: pointer; text-align: left;
+}
+.search-btn:hover { border-color: var(--accent); }
+.search-btn .label { flex: 1; }
+kbd {
+  font: 500 11px/1 var(--font-mono); padding: 3px 6px; border-radius: 4px;
+  border: 1px solid var(--line); background: var(--paper); color: var(--muted);
+}
+
+/* Shell */
+.shell {
+  display: grid; grid-template-columns: var(--nav-w) minmax(0, 1fr) var(--toc-w);
+  max-width: 1440px; margin: 0 auto;
+}
+.sidenav {
+  position: sticky; top: calc(var(--top) + env(safe-area-inset-top, 0px)); align-self: start;
+  height: calc(100vh - var(--top) - env(safe-area-inset-top, 0px)); overflow-y: auto;
+  padding: 24px 12px 40px max(16px, env(safe-area-inset-left, 0px));
+  border-right: 1px solid var(--line);
+}
+.nav-group { margin-bottom: 22px; }
+.nav-group h4 {
+  margin: 0 0 6px; padding-left: 10px;
+  font: 600 11px/1.4 var(--font-body); letter-spacing: .14em; text-transform: uppercase; color: var(--muted);
+}
+.nav-group a {
+  display: block; padding: 5px 10px; border-radius: 6px;
+  color: var(--ink); text-decoration: none; font-size: 14px; line-height: 1.4;
+}
+.nav-group a:hover { background: var(--panel); }
+.nav-group a[aria-current="page"] { background: var(--accent-soft); color: var(--accent-ink); font-weight: 600; }
+
+main { min-width: 0; padding: 40px clamp(16px, 4vw, 56px) 80px; }
+.doc { max-width: 720px; margin: 0 auto; }
+.doc[hidden] { display: none; }
+
+.crumbs { font-size: 12px; letter-spacing: .12em; text-transform: uppercase; color: var(--accent); font-weight: 600; margin-bottom: 8px; }
+.doc h1 {
+  font: 700 clamp(26px, 3.4vw, 36px)/1.15 var(--font-display); letter-spacing: -.01em; text-transform: uppercase;
+  margin: 0 0 12px; text-wrap: balance;
+}
+.lede { font-size: 17px; color: var(--muted); margin: 0 0 28px; max-width: 62ch; }
+.doc h2 {
+  font: 600 22px/1.3 var(--font-body); letter-spacing: -.01em;
+  margin: 44px 0 10px; padding-top: 18px; border-top: 1px solid var(--line); text-wrap: balance;
+}
+.doc h3 { font: 600 16.5px/1.4 var(--font-body); margin: 28px 0 6px; }
+.doc h2, .doc h3 { position: relative; }
+.doc h2 .anchor, .doc h3 .anchor {
+  margin-left: 8px; opacity: 0; color: var(--muted); text-decoration: none; font-weight: 400;
+}
+.doc h2:hover .anchor, .doc h3:hover .anchor { opacity: 1; }
+.doc p, .doc li { max-width: 68ch; }
+.doc ul, .doc ol { padding-left: 1.3em; }
+.doc li { margin: 4px 0; }
+.doc li::marker { color: var(--accent); }
+.doc strong { font-weight: 600; }
+
+code {
+  font: .86em var(--font-mono); background: var(--code-bg); border: 1px solid var(--line);
+  padding: .08em .38em; border-radius: 4px; overflow-wrap: anywhere;
+}
+.codeblock { position: relative; margin: 16px 0; }
+pre {
+  margin: 0; padding: 16px 18px; overflow-x: auto; border-radius: 10px;
+  background: var(--code-bg); border: 1px solid var(--line);
+  font: 13px/1.6 var(--font-mono);
+}
+pre code { background: none; border: 0; padding: 0; font-size: inherit; overflow-wrap: normal; }
+.copy {
+  position: absolute; top: 8px; right: 8px; padding: 4px 9px; border-radius: 6px;
+  font: 500 11px var(--font-body); color: var(--muted); background: var(--paper);
+  border: 1px solid var(--line); cursor: pointer; opacity: .85;
+}
+.copy:hover { color: var(--ink); opacity: 1; }
+
+.table-wrap { overflow-x: auto; margin: 16px 0; border: 1px solid var(--line); border-radius: 10px; }
+table { width: 100%; border-collapse: collapse; font-size: 13.5px; }
+th, td { text-align: left; vertical-align: top; padding: 9px 12px; border-bottom: 1px solid var(--line); }
+th { background: var(--panel); font-weight: 600; font-size: 12px; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); white-space: nowrap; }
+tr:last-child td { border-bottom: 0; }
+td code { white-space: nowrap; }
+
+.callout {
+  margin: 18px 0; padding: 12px 16px; border-radius: 8px;
+  border-left: 3px solid var(--note-line); background: var(--note);
+}
+.callout > :first-child { margin-top: 0; }
+.callout > :last-child { margin-bottom: 0; }
+.callout .t { display: block; font-weight: 600; font-size: 12px; letter-spacing: .1em; text-transform: uppercase; margin-bottom: 2px; color: var(--note-line); }
+.callout.tip { border-left-color: var(--tip-line); background: var(--tip); }
+.callout.tip .t { color: var(--tip-line); }
+.callout.warn { border-left-color: var(--warn-line); background: var(--warn); }
+.callout.warn .t { color: var(--warn-line); }
+
+.steps { counter-reset: step; list-style: none; padding-left: 0; }
+.steps > li { counter-increment: step; position: relative; padding-left: 38px; margin: 12px 0; }
+.steps > li::before {
+  content: counter(step); position: absolute; left: 0; top: 1px;
+  width: 24px; height: 24px; border-radius: 50%; display: grid; place-items: center;
+  font: 600 12px/1 var(--font-body); background: var(--accent-soft); color: var(--accent-ink);
+  border: 1px solid var(--line);
+}
+.ui { font-weight: 600; }
+.muted { color: var(--muted); font-size: 12.5px; font-weight: 400; }
+
+.cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); gap: 12px; margin: 20px 0; }
+.cards a {
+  display: block; padding: 14px 16px; border: 1px solid var(--line); border-radius: 10px;
+  text-decoration: none; color: var(--ink); background: var(--paper);
+}
+.cards a:hover { border-color: var(--accent); background: var(--panel); }
+.cards a b { display: block; font-size: 14.5px; margin-bottom: 2px; }
+.cards a span { font-size: 13px; color: var(--muted); line-height: 1.5; display: block; }
+
+.pager { display: flex; gap: 12px; margin-top: 56px; padding-top: 20px; border-top: 1px solid var(--line); }
+.pager a {
+  flex: 1; min-width: 0; padding: 12px 16px; border: 1px solid var(--line); border-radius: 10px;
+  text-decoration: none; color: var(--ink);
+}
+.pager a:hover { border-color: var(--accent); }
+.pager small { display: block; color: var(--muted); font-size: 12px; }
+.pager .next { text-align: right; }
+.pager span { font-weight: 600; }
+
+/* Right rail */
+.toc {
+  position: sticky; top: calc(var(--top) + env(safe-area-inset-top, 0px)); align-self: start;
+  max-height: calc(100vh - var(--top)); overflow-y: auto;
+  padding: 40px max(16px, env(safe-area-inset-right, 0px)) 40px 8px;
+  font-size: 13px;
+}
+.toc h5 { margin: 0 0 10px; font: 600 11px/1.4 var(--font-body); letter-spacing: .14em; text-transform: uppercase; color: var(--muted); }
+.toc ul { list-style: none; margin: 0; padding: 0; border-left: 1px solid var(--line); }
+.toc li a {
+  display: block; padding: 4px 0 4px 12px; margin-left: -1px; border-left: 2px solid transparent;
+  color: var(--muted); text-decoration: none; line-height: 1.4;
+}
+.toc li.sub a { padding-left: 24px; font-size: 12.5px; }
+.toc li a:hover { color: var(--ink); }
+.toc li a.active { color: var(--accent-ink); border-left-color: var(--accent); font-weight: 600; }
+
+/* Search dialog */
+.search-dialog {
+  width: min(640px, calc(100vw - 32px)); max-height: min(560px, calc(100vh - 80px));
+  padding: 0; border: 1px solid var(--line); border-radius: 14px;
+  background: var(--paper); color: var(--ink); box-shadow: var(--shadow);
+  margin-top: 10vh;
+}
+.search-dialog::backdrop { background: rgba(7, 7, 11, .45); }
+.search-head { display: flex; align-items: center; gap: 10px; padding: 12px 16px; border-bottom: 1px solid var(--line); }
+.search-head input {
+  flex: 1; min-width: 0; border: 0; outline: 0; background: transparent; color: var(--ink);
+  font: 16px var(--font-body); padding: 6px 0;
+}
+.results { list-style: none; margin: 0; padding: 8px; overflow-y: auto; max-height: calc(min(560px, 100vh - 80px) - 110px); }
+.results li a {
+  display: block; padding: 10px 12px; border-radius: 8px; text-decoration: none; color: var(--ink);
+}
+.results li a .rp { font-size: 11px; letter-spacing: .1em; text-transform: uppercase; color: var(--muted); }
+.results li a .rh { display: block; font-weight: 600; font-size: 14.5px; }
+.results li a .rs { display: block; font-size: 13px; color: var(--muted); line-height: 1.5; margin-top: 2px; }
+.results li a[aria-selected="true"] { background: var(--accent-soft); }
+.results mark { background: var(--mark); color: inherit; border-radius: 2px; padding: 0 1px; }
+.results .empty { padding: 28px 12px; text-align: center; color: var(--muted); }
+.search-foot { display: flex; gap: 14px; padding: 9px 16px; border-top: 1px solid var(--line); font-size: 12px; color: var(--muted); }
+
+@media (max-width: 1180px) {
+  .shell { grid-template-columns: var(--nav-w) minmax(0, 1fr); }
+  .toc { display: none; }
+}
+@media (max-width: 860px) {
+  .shell { grid-template-columns: minmax(0, 1fr); }
+  .menu-btn { display: inline-grid; }
+  .brand span { display: none; }
+  .sidenav {
+    position: fixed; z-index: 30; left: 0; top: calc(var(--top) + env(safe-area-inset-top, 0px));
+    width: min(300px, 86vw); height: calc(100vh - var(--top) - env(safe-area-inset-top, 0px));
+    background: var(--paper); box-shadow: var(--shadow); transform: translateX(-105%); transition: transform .2s ease;
+  }
+  body.nav-open .sidenav { transform: none; }
+  main { padding-top: 28px; }
+  .search-btn .label, .search-btn kbd { display: none; }
+  .search-btn { width: 36px; padding: 0; justify-content: center; }
+  .pager { flex-direction: column; }
+}
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; scroll-behavior: auto !important; } }
+
+/* Password gate */
+.gate { display: none; }
+.locked .topbar, .locked .shell { display: none; }
+.locked .gate {
+  display: grid; place-items: center; min-height: 100vh;
+  padding-block: 40px; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px));
+}
+.gate form {
+  width: min(380px, 100%); display: grid; gap: 14px;
+  padding: 32px 28px; border: 1px solid var(--line); border-radius: 14px; background: var(--panel);
+}
+.gate .brand-mark { font: 700 26px/1.1 var(--font-display); text-transform: uppercase; }
+.gate p { margin: 0; color: var(--muted); font-size: 14px; }
+.gate label { font-size: 12px; font-weight: 600; letter-spacing: .1em; text-transform: uppercase; color: var(--muted); }
+.gate input {
+  width: 100%; height: 44px; padding-inline: 12px; border-radius: 8px;
+  border: 1px solid var(--line); background: var(--paper); color: var(--ink); font: 15px var(--font-body);
+}
+.gate input:focus { outline: 2px solid var(--accent); outline-offset: 1px; }
+.gate button {
+  height: 44px; border: 0; border-radius: 8px; cursor: pointer;
+  background: var(--ink); color: var(--paper); font: 600 14px var(--font-body); letter-spacing: .04em;
+}
+.gate .err { color: var(--warn-line); font-size: 13px; min-height: 1.2em; }
+.lock-btn { flex: none; }
+</style>
+
+<script>
+  // Lock the page before anything renders unless this browser already unlocked it.
+  (() => {
+    let ok = false;
+    try { ok = localStorage.getItem('gg-docs-unlocked') === '1' || sessionStorage.getItem('gg-docs-unlocked') === '1'; } catch (_) {}
+    if (!ok) document.documentElement.classList.add('locked');
+  })();
+</script>
+</head>
+<body>
+
+<div class="gate" id="gate">
+  <form id="gate-form" novalidate>
+    <div class="brand-mark">Grace Glove</div>
+    <p>Glove builder guide. Enter the password to continue.</p>
+    <label for="gate-password">Password</label>
+    <input id="gate-password" type="password" autocomplete="current-password" required>
+    <div class="err" id="gate-error" role="alert"></div>
+    <button type="submit">Unlock</button>
+  </form>
+</div>
+
+<header class="topbar">
+  <button class="icon-btn menu-btn" id="menu-btn" aria-label="Open navigation" aria-expanded="false">
+    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+  </button>
+  <a class="brand" href="#overview"><b>Grace Glove</b><span>Glove builder guide</span></a>
+  <button class="search-btn" id="search-btn" aria-label="Search documentation">
+    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+    <span class="label">Search docs</span><kbd>⌘K</kbd>
+  </button>
+  <button class="icon-btn lock-btn" id="lock-btn" aria-label="Lock documentation" title="Lock">
+    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>
+  </button>
+</header>
+
+<div class="shell">
+  <nav class="sidenav" id="sidenav" aria-label="Documentation"></nav>
+
+  <main id="main">
+
+<!-- ============================================================
+     To add a page: copy an <article class="doc">, give it a unique id
+     (letters, digits, - only) and a data-group. The sidebar, search,
+     "On this page" and prev/next are built from these articles.
+     ============================================================ -->
+
+<!-- ======================= START HERE ======================= -->
+
+<article class="doc" id="overview" data-group="Start here">
+  <h1>Glove builder guide</h1>
+  <p class="lede">This guide explains the custom glove builder on the Grace Glove stores: what it is, how it works, and how to change it.</p>
+
+  <h2>What this guide is</h2>
+  <p>Nine15's work with Grace Glove ends at the <strong>end of December 2026</strong>. Over that time we set up the same glove builder on more than twenty Shopify stores and looked after it.</p>
+  <p>This guide documents that work. It is <strong>not about one store</strong>. Everything here is true for all the stores, unless a page says it is about one store only.</p>
+  <div class="callout"><span class="t">How up to date is this?</span>Written on <strong>4 December 2026</strong>, after we looked at every store we can open. Where we could not be sure of something, we marked it <em>Confirm</em>.</div>
+
+  <h2>The short version</h2>
+  <div class="table-wrap"><table>
+    <thead><tr><th>Question</th><th>Answer</th></tr></thead>
+    <tbody>
+      <tr><td>What is the glove builder?</td><td>A tool where a customer designs their own glove and buys it. It is <strong>VU Customizer</strong>, made by an outside company. The theme loads it as a hosted script. It is not a Shopify app.</td></tr>
+      <tr><td>Where does it live?</td><td>Inside each store's theme. A theme is the store's design.</td></tr>
+      <tr><td>What is the same on every store?</td><td>The builder files: <code>sections/vu-custom.liquid</code>, <code>snippets/template-1.liquid</code> and <code>snippets/template-2.liquid</code>.</td></tr>
+      <tr><td>What is different on each store?</td><td>Two things. The <strong>cart grouping code</strong>, because every theme builds its cart differently. And the <strong>variant IDs</strong>, because every store has its own products.</td></tr>
+      <tr><td>Can I change it without a developer?</td><td>Yes, for colours, logo, pictures, text and prices. Bigger changes need a developer.</td></tr>
+    </tbody>
+  </table></div>
+
+  <h2>Where to start</h2>
+  <div class="cards">
+    <a href="#glove-builder"><b>How the builder works</b><span>A simple walk-through, from the click to the cart.</span></a>
+    <a href="#builder-settings"><b>Change the builder</b><span>Colours, logo, pictures and text. No code.</span></a>
+    <a href="#partner-storefronts"><b>Store by store</b><span>Every store in one list.</span></a>
+    <a href="#developer"><b>Developer reference</b><span>File names, settings and cart code details.</span></a>
+  </div>
+
+  <div class="callout tip"><span class="t">Tip</span>Press <kbd>⌘K</kbd> (or <kbd>Ctrl K</kbd>, or <kbd>/</kbd>) to search this guide.</div>
+</article>
+
+<article class="doc" id="quick-tasks" data-group="Start here">
+  <h1>What can I change myself?</h1>
+  <p class="lede">A quick list of what you can do on your own, and what needs a developer. It is the same on every store.</p>
+
+  <h2>You can do these yourself</h2>
+  <div class="table-wrap"><table>
+    <thead><tr><th>I want to change…</th><th>Where to go</th><th>Then check</th></tr></thead>
+    <tbody>
+      <tr><td>The builder's colours, fonts or logo</td><td><span class="ui">Online Store → Themes → Customize</span>, open the glove page, click <span class="ui">VU Customizer</span></td><td>Open the builder on a computer and on a phone</td></tr>
+      <tr><td>A CTA card's picture, title or button text</td><td><span class="ui">Customize</span>, open the glove page, click the card</td><td>Click the card. The right glove should open</td></tr>
+      <tr><td>The price of a glove or an add-on</td><td><span class="ui">Products → [the product]</span></td><td>The price in the builder and in the cart</td></tr>
+      <tr><td>A menu link to the builder</td><td><span class="ui">Content → Menus</span></td><td>Click the link. The builder should open</td></tr>
+    </tbody>
+  </table></div>
+  <p>Step-by-step help is on <a href="#builder-settings">Change the builder</a>.</p>
+
+  <h2>Ask a developer for these</h2>
+  <ul>
+    <li>Adding a new type of glove to the builder.</li>
+    <li>Changing how a glove looks in the cart.</li>
+    <li>Changing what happens after a customer clicks add to cart.</li>
+    <li>Putting the builder on a new store, or on a new theme.</li>
+    <li>Updating a store's theme to a newer version.</li>
+  </ul>
+  <p>Give the developer the <a href="#developer">Developer reference</a> page and the store's row in <a href="#partner-storefronts">Store by store</a>.</p>
+  <div class="callout warn"><span class="t">Always make a copy first</span>Before any change, make a copy of the theme. It takes one minute and lets you undo anything. Go to <span class="ui">Online Store → Themes</span>, then <span class="ui">⋯ → Duplicate</span> on the live theme.</div>
+</article>
+
+<article class="doc" id="terms" data-group="Start here">
+  <h1>Words used in this guide</h1>
+  <p class="lede">A few words come up again and again. Here is what each one means.</p>
+
+  <h2>Shopify words</h2>
+  <div class="table-wrap"><table>
+    <thead><tr><th>Word</th><th>What it means</th></tr></thead>
+    <tbody>
+      <tr><td><strong>Theme</strong></td><td>The store's design. Each store has its own. One theme is live and customers see it. The others are copies or drafts.</td></tr>
+      <tr><td><strong>Theme editor</strong></td><td>The screen where you change the design by clicking, with no code. Open it at <span class="ui">Online Store → Themes → Customize</span>.</td></tr>
+      <tr><td><strong>Section</strong></td><td>One part of a page that you can click and change in the theme editor. The builder is one section, called <strong>VU Customizer</strong>.</td></tr>
+      <tr><td><strong>Cart</strong></td><td>The customer's basket. Some stores show it as a full page, some as a panel that slides in from the side (the <strong>cart drawer</strong>), some both.</td></tr>
+      <tr><td><strong>Theme code</strong></td><td>The files behind the design: Liquid, JSON, CSS and JavaScript. Only a developer should change these.</td></tr>
+      <tr><td><strong>Snippet</strong></td><td>A small reusable theme file. It can only be changed in code.</td></tr>
+      <tr><td><strong>Template</strong></td><td>The file that decides which sections a page shows. The builder page has its own.</td></tr>
+    </tbody>
+  </table></div>
+
+  <h2>Builder words</h2>
+  <div class="table-wrap"><table>
+    <thead><tr><th>Word</th><th>What it means</th></tr></thead>
+    <tbody>
+      <tr><td><strong>VU / VU Customizer</strong></td><td>The glove builder. A hosted script from an outside company, loaded by the theme.</td></tr>
+      <tr><td><strong>Variant ID</strong></td><td>The number Shopify gives each product variant. You can see it at the end of the address bar when a variant is open in the admin.</td></tr>
+      <tr><td><strong>Customizer ID</strong></td><td>A field in the VU Customizer section. It holds the variant ID of one glove product. There is one field per glove.</td></tr>
+      <tr><td><strong><code>?product=</code> value</strong></td><td>The part at the end of a link that tells the builder which glove to open, for example <code>?product=fielders</code>.</td></tr>
+      <tr><td><strong>CTA card</strong></td><td>The picture tile for each glove, such as "Fielders Glove". Its link carries the <code>?product=</code> value.</td></tr>
+      <tr><td><strong>Add-ons</strong></td><td>Paid options a customer adds to a glove. Each one is its own product and its own cart line.</td></tr>
+      <tr><td><strong>Line item properties</strong></td><td>Extra details saved on a cart line, such as the customer's choices. Names starting with <code>_</code> are hidden from the customer.</td></tr>
+      <tr><td><strong>Cart grouping</strong></td><td>The theme code that shows a glove and its add-on lines as one glove in the cart.</td></tr>
+      <tr><td><strong>Older setup / newer setup</strong></td><td>Our names for the two ways the cart grouping code was added over time. See <a href="#partner-storefronts">Store by store</a>.</td></tr>
+    </tbody>
+  </table></div>
+</article>
+
+<!-- ======================= GLOVE BUILDER ======================= -->
+
+<article class="doc" id="glove-builder" data-group="Glove builder">
+  <h1>How the builder works</h1>
+  <p class="lede">What the builder is, which files are the same on every store, and what happens from the click on a CTA card to the cart.</p>
+
+  <h2>What the builder is</h2>
+  <p>The glove builder is <strong>VU Customizer</strong>, a product configurator made by an outside company, VU. It is a hosted script that the theme loads. It is not a Shopify app. We added it to each store's theme, styled it through theme settings, and connected it to the store's cart.</p>
+  <div class="callout warn"><span class="t">The builder depends on VU</span>The script loads from <code>vu-customizer.s3.amazonaws.com</code> on every visit. If the VU account is closed or unpaid, the builder stops on <strong>every store at once</strong>. Nothing in a theme can replace it. Each store is also set up separately on the VU side.</div>
+
+  <h2>The files that are the same on every store</h2>
+  <div class="table-wrap"><table>
+    <thead><tr><th>File</th><th>What it does</th></tr></thead>
+    <tbody>
+      <tr><td><code>sections/vu-custom.liquid</code></td><td>The <strong>VU Customizer</strong> section you see in the theme editor. It holds the settings: layout, colours, fonts, logo, and one Customizer ID field per glove.</td></tr>
+      <tr><td><code>snippets/template-2.liquid</code></td><td>The builder layout every store uses. It reads the settings, reads <code>?product=</code> from the URL, loads the VU script and shows the builder. About 2,900 lines, almost identical on every store.</td></tr>
+      <tr><td><code>snippets/template-1.liquid</code></td><td>A second layout, picked with <span class="ui">Choose your template</span>. On most stores, not in use.</td></tr>
+      <tr><td>The page template</td><td>Puts the VU Customizer section on a page. Usually <code>templates/page.custom-glove.json</code>.</td></tr>
+      <tr><td>Cart grouping code</td><td>Shows a glove and its add-ons as one cart line. <strong>This part is different on each store.</strong> See <a href="#partner-storefronts">Store by store</a>.</td></tr>
+    </tbody>
+  </table></div>
+
+  <h2>What happens, step by step</h2>
+  <ol class="steps">
+    <li>The customer clicks a CTA card or a menu link. The link goes to the builder page and ends with a <code>?product=</code> value, for example <code>?product=fielders</code>.</li>
+    <li><code>template-2.liquid</code> reads that value and picks the matching <strong>Customizer ID</strong> from the section settings. The Customizer ID is the variant ID of that glove product.</li>
+    <li>It loads the VU script with that variant ID, and the builder opens.</li>
+    <li>The customer designs the glove and clicks add to cart. VU adds the glove, and each paid add-on, as separate cart lines. The lines are linked by hidden line item properties.</li>
+    <li>The theme's cart grouping code shows those lines as one glove. See <a href="#builder-cart">Gloves in the cart</a>.</li>
+  </ol>
+  <div class="callout"><span class="t">Two things must match</span>The <code>?product=</code> value in the link, and the Customizer ID saved for it in the section. If either is missing or wrong, the builder opens empty. There is no error message.</div>
+  <div class="callout"><span class="t">A link with no <code>?product=</code></span>The VU script is not loaded. The page shows only its other content, such as the CTA cards. This is by design.</div>
+
+  <h2>The four <code>?product=</code> values</h2>
+  <p>Only four values have ever been used to open the builder. Each one reads one Customizer ID setting.</p>
+  <div class="table-wrap"><table>
+    <thead><tr><th>Glove</th><th><code>?product=</code> value</th><th>Setting it reads</th></tr></thead>
+    <tbody>
+      <tr><td>Fielders</td><td><code>fielders</code></td><td><code>fieldersId</code> <span class="muted">(older setup: <code>proKipFieldersId</code>)</span></td></tr>
+      <tr><td>Catchers</td><td><code>catchers</code></td><td><code>catchersId</code> <span class="muted">(older setup: <code>proKipCatchersId</code>)</span></td></tr>
+      <tr><td>First base</td><td><code>firstBase</code></td><td><code>firstBaseId</code> <span class="muted">(older setup: <code>proKipFirstBaseId</code>)</span></td></tr>
+      <tr><td>Fourth product</td><td><code>fourthProduct</code></td><td><code>fourthProductId</code>. For one extra product, such as batting gloves. Left empty on stores that do not use it.</td></tr>
+    </tbody>
+  </table></div>
+  <div class="callout warn"><span class="t">The value is case-sensitive</span><code>firstBase</code> works. <code>firstbase</code> does not.</div>
+
+  <h2>Stores where the fourth value was renamed</h2>
+  <p>On two stores the generic <code>fourthProduct</code> was replaced with a name that describes the product. Links on those stores must use the renamed value.</p>
+  <div class="table-wrap"><table>
+    <thead><tr><th>Store</th><th><code>?product=</code> value</th><th>Setting it reads</th></tr></thead>
+    <tbody>
+      <tr><td>Grace Glove Company</td><td><code>battingglove</code> <span class="muted">(<code>fourthProduct</code> also still works)</span></td><td><code>battingGlovesId</code> <span class="muted">(<code>fourthProductId</code> for the old value)</span></td></tr>
+      <tr><td>Motivate Sportz</td><td><code>custom-batting-gloves</code></td><td><code>fourthProductId</code></td></tr>
+      <tr><td>All other stores on the newer setup</td><td><code>fourthProduct</code></td><td><code>fourthProductId</code></td></tr>
+      <tr><td>All other stores on the older setup</td><td>No fourth product</td><td>—</td></tr>
+    </tbody>
+  </table></div>
+  <div class="callout"><span class="t">Unused values in older code</span><code>template-2.liquid</code> on the older setup also checks for <code>japanKip</code> and <code>flag</code> (and <code>pitchers</code> on Wodita Gloves and Mine Baseball). These were never used to open the builder. They do no harm.</div>
+  <div class="callout tip"><span class="t">Renaming the fourth value on another store</span>In <code>snippets/template-2.liquid</code>, find the check for <code>fourthProduct</code> and change the name. Then update every link that opens that product. The setting can stay <code>fourthProductId</code>.</div>
+  <div class="callout tip"><span class="t">Keep a record of each store's variant IDs</span>The Customizer IDs are saved only in each store's VU Customizer section. Copy them somewhere safe. They are the hardest thing to recover if the settings are lost.</div>
+</article>
+
+<article class="doc" id="builder-settings" data-group="Glove builder">
+  <h1>Change the builder</h1>
+  <p class="lede">Everything on this page is done by clicking in the theme editor. No code. It works the same way on every store.</p>
+
+  <h2>Open the builder settings</h2>
+  <ol class="steps">
+    <li>Log in to the store's Shopify admin.</li>
+    <li>Go to <span class="ui">Online Store → Themes</span> and click <span class="ui">Customize</span>.</li>
+    <li>At the top of the screen there is a dropdown with page names. Use it to open the glove page.</li>
+    <li>On the left, click <span class="ui">VU Customizer</span>. The settings appear.</li>
+  </ol>
+  <div class="callout tip"><span class="t">The builder looks empty in the editor</span>That is normal. The builder only opens from a real CTA card link. To see your change, save it, then click a CTA card on the store.</div>
+
+  <h2>Change how it looks</h2>
+  <div class="table-wrap"><table>
+    <thead><tr><th>Setting</th><th>What it changes</th></tr></thead>
+    <tbody>
+      <tr><td><span class="ui">Background Image</span></td><td>The picture behind the builder.</td></tr>
+      <tr><td><span class="ui">Brand Color</span></td><td>The main colour of buttons and highlights.</td></tr>
+      <tr><td><span class="ui">Secondary Background Color</span></td><td>The colour of the panels.</td></tr>
+      <tr><td><span class="ui">Heading Font</span> / <span class="ui">Body Font</span></td><td>The fonts inside the builder.</td></tr>
+      <tr><td><span class="ui">Brand Logo</span></td><td>The logo shown inside the builder.</td></tr>
+      <tr><td><span class="ui">Text Color</span> / <span class="ui">Secondary Text Color</span></td><td>The colours of the text.</td></tr>
+      <tr><td><span class="ui">Title Size</span></td><td>How big the headings are.</td></tr>
+      <tr><td><span class="ui">Buttons border radius</span></td><td>How round the corners of the buttons are.</td></tr>
+    </tbody>
+  </table></div>
+  <div class="callout"><span class="t">The builder has its own colours</span>The builder does not copy the store's colours and fonts. If a store gets a new look, change the colours here as well.</div>
+
+  <h2>Turn features on or off</h2>
+  <div class="table-wrap"><table>
+    <thead><tr><th>Setting</th><th>What it does</th></tr></thead>
+    <tbody>
+      <tr><td><span class="ui">Show Saved Items</span></td><td>Lets customers come back to gloves they saved.</td></tr>
+      <tr><td><span class="ui">Show Share Button</span></td><td>Lets customers send their design to someone as a link.</td></tr>
+      <tr><td><span class="ui">Show Reset Button</span></td><td>Lets customers start again.</td></tr>
+      <tr><td><span class="ui">Hide Tabs</span></td><td>Hides some steps of the builder. Type the step numbers with commas, like <code>1,2,3</code>.</td></tr>
+    </tbody>
+  </table></div>
+  <div class="callout warn"><span class="t">Two settings to leave alone</span><span class="ui">Choose your template</span> picks the builder's layout. Every store uses <strong>Template 2</strong>. The <span class="ui">Customizer ID</span> fields hold the variant IDs. Change these only if you are following the steps below, or with a developer.</div>
+
+  <h2>Change a CTA card</h2>
+  <ol class="steps">
+    <li>In the theme editor, open the glove page.</li>
+    <li>Click the card you want to change.</li>
+    <li>Change its picture, title or button text.</li>
+    <li><strong>Do not change the button link.</strong> It has the <code>?product=</code> value at the end, and the card stops working without it.</li>
+    <li>Click <span class="ui">Save</span>. Then click the card on the store and check the right glove opens.</li>
+  </ol>
+
+  <h2>Make a card open a different glove product</h2>
+  <p>Do this only when a glove product has been replaced with a new one.</p>
+  <ol class="steps">
+    <li>Go to <span class="ui">Products</span> and open the new glove.</li>
+    <li>Click its variant. Look at the address bar of your browser. The long number at the very end is the <strong>variant ID</strong>. Copy it.</li>
+    <li>Go back to the theme editor and open <span class="ui">VU Customizer</span>.</li>
+    <li>Paste the number into the <span class="ui">Customizer ID</span> field for that type of glove.</li>
+    <li>Click <span class="ui">Save</span>. Click the card on the store, design a glove and add it to the cart.</li>
+  </ol>
+  <div class="callout warn"><span class="t">Always test add to cart</span>After any change, design a glove, add it to the cart, and check it shows as <strong>one cart line</strong> with the right price. The builder opening is not enough to know it works.</div>
+</article>
+
+<article class="doc" id="builder-cart" data-group="Glove builder">
+  <h1>Gloves in the cart</h1>
+  <p class="lede">How a designed glove shows up in the cart and on the order, and how to check it is working.</p>
+
+  <h2>One glove is several cart lines</h2>
+  <p>When a customer adds a designed glove, VU adds <strong>the glove, plus one separate cart line for every paid add-on</strong>. That is how the add-ons are charged.</p>
+  <p>The lines are linked by hidden line item properties. Each store's theme has cart grouping code that reads them and shows the lines as one glove.</p>
+  <div class="table-wrap"><table>
+    <thead><tr><th>Property</th><th>What it does</th></tr></thead>
+    <tbody>
+      <tr><td><code>_AssociationKey</code></td><td>On the glove line. It is the group's ID.</td></tr>
+      <tr><td><code>_ParentKey</code></td><td>On each add-on line. It points back to the glove it belongs to.</td></tr>
+      <tr><td><code>recipe_id</code></td><td>The saved design. The Edit link uses it to reopen that glove in the builder.</td></tr>
+    </tbody>
+  </table></div>
+  <div class="callout"><span class="t">Why this is the fragile part</span>Every theme builds its cart differently, so the cart grouping code was written separately for each store. It is the part most likely to break when a theme changes.</div>
+
+  <h2>What the customer should see</h2>
+  <ul>
+    <li><strong>One glove</strong> in the cart, with the add-ons listed under it.</li>
+    <li><strong>One price</strong> for the glove and its add-ons together.</li>
+    <li><strong>One quantity box.</strong> Changing it changes the glove and its add-ons together.</li>
+    <li><strong>One Remove button.</strong> It removes the glove and all its add-ons.</li>
+    <li>On some stores, an <strong>Edit</strong> link that opens the design again in the builder.</li>
+  </ul>
+
+  <h2>What you see on the order</h2>
+  <p>Open an order at <span class="ui">Orders → [the order]</span>. Here Shopify shows the real items: the glove, and each add-on on its own line. Under the glove you will see every choice the customer made.</p>
+  <p>So the order looks longer than the cart did. <strong>This is correct.</strong> The list of choices on the order is what you use to make the glove.</p>
+
+  <h2>How to check it is working</h2>
+  <p>Do this test on a store after any change to its theme, its cart or the builder.</p>
+  <ol class="steps">
+    <li>Design a glove with at least one paid add-on and add it to the cart. You should see one cart line with the full price.</li>
+    <li>Change the quantity. The price should change, and no add-on should be left behind.</li>
+    <li>Click <span class="ui">Remove</span>. The glove and all its add-ons should go.</li>
+    <li>If the store has an Edit link, click it. Your design should open again.</li>
+    <li>Add a normal product. It should behave like any normal product.</li>
+    <li>Check the cart page and the cart drawer, on a computer and on a phone.</li>
+    <li>Place a test order. Check every choice is on the order.</li>
+  </ol>
+  <div class="callout warn"><span class="t">Things that can break it</span>Updating the theme. Changing to a new theme. Installing an app that changes the cart, such as an upsell or bundle app. After any of these, do the full test above.</div>
+</article>
+
+<!-- ======================= STORES ======================= -->
+
+<article class="doc" id="partner-storefronts" data-group="Stores">
+  <h1>Store by store</h1>
+  <p class="lede">Every store that has the builder, the theme it uses, and which setup it has.</p>
+
+  <div class="callout"><span class="t">How we checked</span>On 4 December 2026 we opened the theme files of every store we can access and looked for the builder. We read the code. We did not place a test order on each store.</div>
+
+  <h2>Older setup and newer setup</h2>
+  <p>We set up the builder on stores over a long period. The builder is the same everywhere. What changed over time is <strong>where we put the cart grouping code</strong>.</p>
+  <div class="table-wrap"><table>
+    <thead><tr><th></th><th>Older setup</th><th>Newer setup</th></tr></thead>
+    <tbody>
+      <tr><td><strong>The builder</strong></td><td>Same</td><td>Same</td></tr>
+      <tr><td><strong>Cart grouping code</strong></td><td>Mixed into the theme's own cart files</td><td>Kept in its own separate files</td></tr>
+      <tr><td><strong>Fourth product</strong></td><td>Not available <span class="muted">(Motivate Sportz is the one exception)</span></td><td>Available</td></tr>
+      <tr><td><strong>When the theme is updated</strong></td><td>The cart grouping code is wiped and must be written again</td><td>Most of the cart grouping code survives. Only the one or two lines in the theme's cart files that render it must be put back</td></tr>
+    </tbody>
+  </table></div>
+  <div class="callout tip"><span class="t">What this means for you</span>Both setups work the same for customers. The difference only matters when a store's theme is updated: the newer setup is much easier and safer to update.</div>
+
+  <h2>Stores on the newer setup</h2>
+  <div class="table-wrap"><table>
+    <thead><tr><th>Store</th><th>Theme</th><th>For developers: cart files</th></tr></thead>
+    <tbody>
+      <tr><td>Monkey's Glove Lab</td><td>Impulse 9.1.0</td><td><code>custom-glove-cart.js</code>, <code>cart-custom-glove</code>, <code>cart-item-custom-glove</code></td></tr>
+      <tr><td>Heritage Glove Company</td><td>Horizon 3.5.1</td><td><code>custom-glove-cart.js</code>, <code>cart-custom-glove</code>, <code>cart-item-custom-glove</code></td></tr>
+      <tr><td>Goated Baseball</td><td>Horizon 4.1.1</td><td><code>custom-glove-cart.js</code>, <code>cart-custom-glove</code>, <code>cart-item-custom-glove</code></td></tr>
+      <tr><td>RECK Gloves</td><td>Horizon 4.1.1</td><td><code>custom-glove-cart.js</code>, <code>cart-custom-glove</code>, <code>cart-item-custom-glove</code></td></tr>
+      <tr><td>717 Sports Gear</td><td>Horizon 4.1.4</td><td>Same three files, plus <code>sections/vu-glove-cta.liquid</code> for the CTA cards</td></tr>
+      <tr><td>Basileus</td><td>Refresh 15.2.0</td><td><code>custom-glove-cart.js</code>, <code>cart-custom-glove</code>, <code>cart-item-custom-glove</code></td></tr>
+      <tr><td>Taylor Baseball</td><td>Minimalista 1.6.6</td><td><code>sections/main-cart-items.liquid</code>, <code>snippets/cart-drawer.liquid</code>, <code>snippets/cart-glove-properties.liquid</code></td></tr>
+      <tr><td>CleanFuego</td><td>Envy 27.1.0</td><td><code>custom-glove-cart.js</code>, <code>sections/template--cart.liquid</code>, <code>snippets/cart-glove-properties.liquid</code></td></tr>
+    </tbody>
+  </table></div>
+  <div class="callout warn"><span class="t">CleanFuego is not live yet</span>On CleanFuego the builder is ready in a draft theme named <strong>VU-Nine15</strong>. Customers cannot see it until that theme is published.</div>
+
+  <h2>Stores on the older setup</h2>
+  <div class="table-wrap"><table>
+    <thead><tr><th>Store</th><th>Theme</th><th>For developers: cart files</th></tr></thead>
+    <tbody>
+      <tr><td>Grace Glove Company</td><td>Impulse 7.6.2</td><td><code>snippets/cart-item.liquid</code>, <code>sections/main-cart.liquid</code>, <code>templates/cart.ajax.liquid</code></td></tr>
+      <tr><td>Stinger Sports</td><td>Pipeline 6.5.1</td><td><code>snippets/cart-line-items.liquid</code>, <code>assets/cart-parent-child.js</code>, <code>assets/theme.dev.js</code></td></tr>
+      <tr><td>My Glove Brand</td><td>Craft 15.4.0</td><td><code>sections/main-cart-items.liquid</code>, <code>assets/cart.js</code>, <code>assets/sync-cart-quantities.js</code></td></tr>
+      <tr><td>Motivate Sportz</td><td>Honey 11.0.2</td><td><code>snippets/cart-drawer.liquid</code></td></tr>
+      <tr><td>KR Gloves</td><td>Spotlight 14.0.0</td><td><code>sections/main-cart-items.liquid</code>, <code>snippets/cart-drawer.liquid</code>, <code>assets/cart.js</code></td></tr>
+      <tr><td>CT4 Sports</td><td>Broadcast 5.5.0</td><td><code>snippets/cart-line-items.liquid</code></td></tr>
+      <tr><td>Guerra Gloves</td><td>Neat 2.0.9</td><td><code>sections/main-cart.liquid</code></td></tr>
+      <tr><td>Homebound Ballgloves</td><td>Horizon 3.5.1</td><td><code>snippets/cart-products.liquid</code></td></tr>
+      <tr><td>Bush League Baseball</td><td>Dawn 15.4.1</td><td><code>assets/cart.js</code></td></tr>
+      <tr><td>M3 Gloves</td><td>Dawn 15.4.1</td><td><code>assets/cart.js</code></td></tr>
+      <tr><td>2 Down Baseball Gloves</td><td>Dawn 15.4.0</td><td><code>assets/cart.js</code></td></tr>
+      <tr><td>KTMK Gloves</td><td>Ascent 3.0.4</td><td><code>snippets/cart-details.liquid</code></td></tr>
+      <tr><td>Mine Baseball</td><td>Debut 17.13.0</td><td>None. The builder is installed, but no theme copy on this store has cart grouping code.</td></tr>
+      <tr><td>Wodita Gloves</td><td>Sitar 2.0.3</td><td>None. The builder is installed, but no theme copy on this store has cart grouping code.</td></tr>
+    </tbody>
+  </table></div>
+
+  <h2>Things that are special on one store</h2>
+  <ul>
+    <li><strong>Grace Glove Company</strong> has a fourth product, opened with <code>?product=battingglove</code>.</li>
+    <li><strong>Motivate Sportz</strong> has a fourth product, opened with <code>?product=custom-batting-gloves</code>. Its glove pages also have their own names.</li>
+    <li><strong>Mine Baseball</strong> and <strong>Wodita Gloves</strong> have the builder but no cart grouping code in any theme copy.</li>
+    <li><strong>CleanFuego</strong> is not live yet. See the note above.</li>
+    <li><strong>Armor Baseball Company</strong> is on our list of stores but does not have the builder.</li>
+  </ul>
+</article>
+
+<article class="doc" id="new-store" data-group="Stores">
+  <h1>Adding the builder to a store</h1>
+  <p class="lede">What it takes to put the builder on a new store, or on a store that is changing to a new theme. This is a developer's job. This page explains it so you know what to expect.</p>
+
+  <h2>What you need first</h2>
+  <ul>
+    <li><strong>VU has set up the store on their side.</strong> Each store is added to VU separately.</li>
+    <li><strong>The glove products exist in the store,</strong> and you know the variant ID of each one. Variant IDs are different on every store and can never be copied from another store.</li>
+    <li><strong>The developer has access to the store.</strong> The store owner gives this.</li>
+  </ul>
+
+  <h2>What the developer does</h2>
+  <ol class="steps">
+    <li>Duplicates the store's live theme and works on the copy.</li>
+    <li>Copies <code>sections/vu-custom.liquid</code>, <code>snippets/template-1.liquid</code> and <code>snippets/template-2.liquid</code> from a store on the newer setup. These need almost no changes.</li>
+    <li>Creates the page template, usually <code>templates/page.custom-glove.json</code>, with the CTA cards and the VU Customizer section, and enters that store's variant IDs in the Customizer ID fields.</li>
+    <li>Sets each CTA card's link to the builder page plus its <code>?product=</code> value.</li>
+    <li>Writes the cart grouping code for that store's theme, starting from the store in <a href="#partner-storefronts">Store by store</a> whose theme is closest. This is most of the work.</li>
+    <li>In <code>template-2.liquid</code>, points the <code>customizer.added-to-cart</code> handler at that theme's cart drawer, so the cart refreshes after a glove is added.</li>
+    <li>Creates the page in Shopify admin and assigns the template.</li>
+    <li>Runs <a href="#builder-cart">the cart test</a>, then publishes.</li>
+  </ol>
+
+  <h2>What can be copied and what must be made again</h2>
+  <div class="table-wrap"><table>
+    <thead><tr><th>Copied from another store</th><th>Made again for each theme</th></tr></thead>
+    <tbody>
+      <tr><td>The builder</td><td>The cart grouping code for the cart page</td></tr>
+      <tr><td>The builder's settings screen</td><td>The cart grouping code for the cart drawer</td></tr>
+      <tr><td>The <code>?product=</code> values</td><td>The cart refresh after add to cart</td></tr>
+      <tr><td></td><td>The CTA cards, on some themes</td></tr>
+    </tbody>
+  </table></div>
+  <div class="callout warn"><span class="t">A new theme means starting again</span>If a store changes to a different theme, the builder does not move with it. It must be added again, and the cart grouping code must be written again for the new theme.</div>
+  </article>
+
+<article class="doc" id="theme-updates" data-group="Stores">
+  <h1>Theme updates &amp; apps</h1>
+  <p class="lede">Two everyday things can break the builder: updating a store's theme, and installing an app that changes the cart.</p>
+
+  <h2>Updating a theme</h2>
+  <p>Theme vendors release new versions. Updating replaces the theme's files with fresh ones, and <strong>our cart grouping code is inside some of those files</strong>. So an update can remove it.</p>
+  <div class="table-wrap"><table>
+    <thead><tr><th>The store is on…</th><th>What an update does</th></tr></thead>
+    <tbody>
+      <tr><td>The older setup</td><td>All the cart grouping code is removed. A developer must write it in again.</td></tr>
+      <tr><td>The newer setup</td><td>Most of the cart grouping code stays. A developer must put back the one or two lines in the theme's cart files that render it.</td></tr>
+    </tbody>
+  </table></div>
+  <p>Either way, <strong>ask a developer to do theme updates</strong>. The safe way is:</p>
+  <ol class="steps">
+    <li>Look up the store in <a href="#partner-storefronts">Store by store</a> to see which setup it has.</li>
+    <li>Update a copy of the theme, never the live one.</li>
+    <li>Put the cart grouping code back.</li>
+    <li>Do <a href="#builder-cart">the cart test</a>, then publish.</li>
+  </ol>
+
+  <h2>Installing an app</h2>
+  <p>Most apps are fine. The risky ones are apps that <strong>change the cart</strong>: upsell apps, bundle apps, free gift apps and cart drawer apps. They can stop a glove showing as one cart line.</p>
+  <ol class="steps">
+    <li>Turn the new app on in a copy of the theme first.</li>
+    <li>Do the cart test with the app turned on.</li>
+    <li>If the glove no longer shows as one cart line, ask a developer to fix it before the app goes live.</li>
+  </ol>
+</article>
+
+<article class="doc" id="developer" data-group="Glove builder">
+  <h1>Developer reference</h1>
+  <p class="lede">This page is for developers. It has the file names and technical details the other pages leave out. It applies to every store.</p>
+
+  <h2>Files that are the same on every store</h2>
+  <div class="table-wrap"><table>
+    <thead><tr><th>File</th><th>What it does</th></tr></thead>
+    <tbody>
+      <tr><td><code>sections/vu-custom.liquid</code></td><td>The <strong>VU Customizer</strong> section. Holds the settings: layout, colours, fonts, logo and the Customizer ID (variant ID) for each glove.</td></tr>
+      <tr><td><code>snippets/template-2.liquid</code></td><td>The builder layout in use. Reads the settings and the <code>?product=</code> value, then loads the VU script. About 2,900 lines, nearly identical everywhere.</td></tr>
+      <tr><td><code>snippets/template-1.liquid</code></td><td>The alternative layout. Present on most stores, not in use.</td></tr>
+      <tr><td>Page template</td><td>Places the section on a page. Usually <code>templates/page.custom-glove.json</code>.</td></tr>
+    </tbody>
+  </table></div>
+  <p>The VU script loads from <code>vu-customizer.s3.amazonaws.com</code>. It is a hosted script, not a Shopify app.</p>
+
+  <h2><code>?product=</code> values and settings</h2>
+  <div class="table-wrap"><table>
+    <thead><tr><th><code>?product=</code> value</th><th>Setting, newer setup</th><th>Setting, older setup</th></tr></thead>
+    <tbody>
+      <tr><td><code>fielders</code></td><td><code>fieldersId</code></td><td><code>proKipFieldersId</code></td></tr>
+      <tr><td><code>catchers</code></td><td><code>catchersId</code></td><td><code>proKipCatchersId</code></td></tr>
+      <tr><td><code>firstBase</code></td><td><code>firstBaseId</code></td><td><code>proKipFirstBaseId</code></td></tr>
+      <tr><td><code>fourthProduct</code></td><td><code>fourthProductId</code></td><td>—</td></tr>
+    </tbody>
+  </table></div>
+  <ul>
+    <li><strong>Grace Glove Company:</strong> <code>battingglove</code> reads <code>battingGlovesId</code>. <code>fourthProduct</code> still reads <code>fourthProductId</code>.</li>
+    <li><strong>Motivate Sportz:</strong> <code>custom-batting-gloves</code> reads <code>fourthProductId</code>.</li>
+    <li><strong>Wodita Gloves</strong> mixes the newer and older setting names.</li>
+    <li>Older code also has <code>japanKip</code> and <code>flag</code> branches (and <code>pitchers</code> on Wodita Gloves and Mine Baseball). They were never used to open the builder.</li>
+    <li>To rename the fourth name on a store, change the <code>productId === 'fourthProduct'</code> check in <code>template-2.liquid</code>, then update every link.</li>
+  </ul>
+
+  <h2>Cart grouping code</h2>
+  <p>VU adds the glove and each paid add-on as separate cart lines. The theme groups them using line item properties.</p>
+  <div class="table-wrap"><table>
+    <thead><tr><th>Property</th><th>What it does</th></tr></thead>
+    <tbody>
+      <tr><td><code>_AssociationKey</code></td><td>On the glove line. The group's ID.</td></tr>
+      <tr><td><code>_ParentKey</code></td><td>On each add-on's line. Points back to its glove.</td></tr>
+      <tr><td><code>recipe_id</code></td><td>The saved design. Used by the edit link.</td></tr>
+    </tbody>
+  </table></div>
+  <div class="table-wrap"><table>
+    <thead><tr><th></th><th>Older setup</th><th>Newer setup</th></tr></thead>
+    <tbody>
+      <tr><td><strong>Cart grouping</strong></td><td>Written into the theme's own cart files</td><td>Separate files: <code>assets/custom-glove-cart.js</code>, <code>snippets/cart-custom-glove.liquid</code>, <code>snippets/cart-item-custom-glove.liquid</code></td></tr>
+      <tr><td><strong>After add to cart</strong></td><td>The theme's normal cart behaviour</td><td><code>template-2</code> listens for <code>customizer.added-to-cart</code> and refreshes the theme's cart drawer</td></tr>
+    </tbody>
+  </table></div>
+  <p>The exact files for each store are in <a href="#partner-storefronts">Store by store</a>.</p>
+
+  <h2>Find the code on a store</h2>
+  <ol class="steps">
+    <li>Open the live theme's code: <span class="ui">Online Store → Themes → ⋯ → Edit code</span>.</li>
+    <li>Search for <code>vu-custom</code> to find the section, and <code>template-2</code> for the builder layout.</li>
+    <li>Search for <code>_AssociationKey</code> to find every file involved in cart grouping.</li>
+    <li>Search for <code>customizer.added-to-cart</code> to find the code that runs after a glove is added (newer setup).</li>
+  </ol>
+
+  <h2>Inside <code>template-2.liquid</code></h2>
+  <div class="table-wrap"><table>
+    <thead><tr><th>Part</th><th>What it does</th></tr></thead>
+    <tbody>
+      <tr><td>Markup and styles</td><td>The builder's modal, header, tabs and buttons. Most of the file.</td></tr>
+      <tr><td>The <code>?product=</code> block</td><td>Maps the <code>?product=</code> value to a Customizer ID from the section settings, then injects the VU script with that ID.</td></tr>
+      <tr><td>VU events</td><td>Listens for <code>customizer.scene-rendered</code> and <code>customizer.shared</code> to show the builder and handle sharing.</td></tr>
+      <tr><td>Add-to-cart block</td><td>Newer setup only. Listens for <code>customizer.added-to-cart</code> and refreshes that theme's cart drawer.</td></tr>
+    </tbody>
+  </table></div>
+
+  <h2>Adding the builder to a store</h2>
+  <ol class="steps">
+    <li>Copy <code>sections/vu-custom.liquid</code>, <code>snippets/template-1.liquid</code> and <code>snippets/template-2.liquid</code> from a store on the newer setup.</li>
+    <li>Create <code>templates/page.custom-glove.json</code> with the CTA cards and the VU Customizer section. Enter that store's variant IDs.</li>
+    <li>Build the cart grouping for the theme. Start from the store whose theme is closest.</li>
+    <li>Point the <code>customizer.added-to-cart</code> block at that theme's cart drawer.</li>
+    <li>Create the page in Shopify Admin and assign the template.</li>
+  </ol>
+
+  <h2>Rules that avoid breakage</h2>
+  <ul>
+    <li><strong>Work on a duplicate theme.</strong> Publishing is instant.</li>
+    <li><strong>Pull the live theme before editing locally.</strong> Store owners and other developers change live themes directly.</li>
+    <li><strong>Keep glove code in its own files</strong> and touch the theme's own files as little as possible.</li>
+    <li><strong>Do not edit the theme's minified or vendor scripts.</strong> Add a separate script instead.</li>
+    <li><strong>Keep the property names</strong> <code>_AssociationKey</code> and <code>_ParentKey</code>. VU sets them.</li>
+    <li><strong>Never copy Customizer IDs between stores.</strong> They are each store's own variant IDs.</li>
+    <li><strong>Use one set of setting names</strong> when a store is next reworked. The <code>proKip…</code> names are the older ones.</li>
+    <li><strong>Test add to cart after every change</strong>, on the cart page and the drawer.</li>
+  </ul>
+</article>
+
+  </main>
+
+  <aside class="toc" id="toc" aria-label="On this page"></aside>
+</div>
+
+<dialog class="search-dialog" id="search-dialog" aria-label="Search documentation">
+  <div class="search-head">
+    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+    <input id="search-input" type="search" placeholder="Search the guide…" autocomplete="off" aria-controls="search-results">
+    <kbd>Esc</kbd>
+  </div>
+  <ul class="results" id="search-results" role="listbox"></ul>
+  <div class="search-foot"><span><kbd>↑</kbd> <kbd>↓</kbd> to move</span><span><kbd>↵</kbd> to open</span></div>
+</dialog>
+
+<script>
+(() => {
+  const docs = [...document.querySelectorAll('article.doc')];
+  const nav = document.getElementById('sidenav');
+  const toc = document.getElementById('toc');
+  const slug = (s) => s.toLowerCase().replace(/&amp;|&/g, 'and').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+
+  // Heading ids, anchors and copy buttons
+  docs.forEach((doc) => {
+    const used = new Set();
+    doc.querySelectorAll('h2, h3').forEach((h) => {
+      let id = doc.id + '.' + slug(h.textContent);
+      while (used.has(id)) id += '-2';
+      used.add(id);
+      h.id = id;
+      const a = document.createElement('a');
+      a.className = 'anchor'; a.href = '#' + id; a.textContent = '#'; a.setAttribute('aria-label', 'Link to this section');
+      h.append(a);
+    });
+    const crumb = document.createElement('div');
+    crumb.className = 'crumbs';
+    crumb.textContent = doc.dataset.group.replace('&amp;', '&');
+    doc.prepend(crumb);
+  });
+  document.querySelectorAll('pre').forEach((pre) => {
+    const wrap = pre.parentElement.classList.contains('codeblock') ? pre.parentElement : null;
+    if (!wrap) return;
+    const btn = document.createElement('button');
+    btn.className = 'copy'; btn.type = 'button'; btn.textContent = 'Copy';
+    btn.addEventListener('click', () => {
+      const text = pre.innerText;
+      const done = () => { btn.textContent = 'Copied'; setTimeout(() => (btn.textContent = 'Copy'), 1400); };
+      navigator.clipboard?.writeText(text).then(done, () => {
+        const r = document.createRange(); r.selectNodeContents(pre);
+        const s = getSelection(); s.removeAllRanges(); s.addRange(r);
+      });
+    });
+    wrap.append(btn);
+  });
+
+  // Sidebar
+  const groups = [];
+  docs.forEach((d) => {
+    let g = groups.find((x) => x.name === d.dataset.group);
+    if (!g) groups.push((g = { name: d.dataset.group, docs: [] }));
+    g.docs.push(d);
+  });
+  nav.innerHTML = groups.map((g) => `<div class="nav-group"><h4>${g.name}</h4>${g.docs
+    .map((d) => `<a href="#${d.id}" data-doc="${d.id}">${d.querySelector('h1').textContent}</a>`).join('')}</div>`).join('');
+
+  // Prev / next
+  docs.forEach((d, i) => {
+    const prev = docs[i - 1], next = docs[i + 1];
+    const pager = document.createElement('nav');
+    pager.className = 'pager';
+    pager.innerHTML =
+      (prev ? `<a class="prev" href="#${prev.id}"><small>Previous</small><span>${prev.querySelector('h1').textContent}</span></a>` : '<span style="flex:1"></span>') +
+      (next ? `<a class="next" href="#${next.id}"><small>Next</small><span>${next.querySelector('h1').textContent}</span></a>` : '');
+    d.append(pager);
+  });
+
+  let current = null;
+  let spy = [];
+
+  function buildToc(doc) {
+    const hs = [...doc.querySelectorAll('h2, h3')];
+    spy = hs;
+    if (!hs.length) { toc.innerHTML = ''; return; }
+    toc.innerHTML = '<h5>On this page</h5><ul>' + hs.map((h) =>
+      `<li class="${h.tagName === 'H3' ? 'sub' : ''}"><a href="#${h.id}" data-target="${h.id}">${h.firstChild.textContent}</a></li>`).join('') + '</ul>';
+    updateSpy();
+  }
+
+  function show(id, headingId, smooth) {
+    const doc = docs.find((d) => d.id === id) || docs[0];
+    if (doc !== current) {
+      docs.forEach((d) => (d.hidden = d !== doc));
+      current = doc;
+      nav.querySelectorAll('a').forEach((a) => {
+        if (a.dataset.doc === doc.id) a.setAttribute('aria-current', 'page');
+        else a.removeAttribute('aria-current');
+      });
+      document.title = doc.querySelector('h1').textContent + ' · Grace Glove Builder Guide';
+      buildToc(doc);
+    }
+    document.body.classList.remove('nav-open');
+    document.getElementById('menu-btn').setAttribute('aria-expanded', 'false');
+    const target = headingId && document.getElementById(headingId);
+    if (target) target.scrollIntoView({ behavior: smooth ? 'smooth' : 'auto', block: 'start' });
+    else window.scrollTo(0, 0);
+  }
+
+  function route(smooth) {
+    const hash = decodeURIComponent(location.hash.slice(1));
+    const [page] = hash.split('.');
+    show(page || 'overview', hash.includes('.') ? hash : null, smooth);
+  }
+
+  function updateSpy() {
+    if (!spy.length) return;
+    let active = spy[0];
+    const line = 90;
+    for (const h of spy) { if (h.getBoundingClientRect().top - line <= 0) active = h; else break; }
+    if (innerHeight + scrollY >= document.documentElement.scrollHeight - 4) active = spy[spy.length - 1];
+    toc.querySelectorAll('a').forEach((a) => a.classList.toggle('active', a.dataset.target === active.id));
+  }
+
+  // Internal links: route without relying on hash support in every viewer
+  document.addEventListener('click', (e) => {
+    const a = e.target.closest('a[href^="#"]');
+    if (!a) return;
+    const hash = a.getAttribute('href').slice(1);
+    if (!hash) return;
+    e.preventDefault();
+    try { history.pushState(null, '', '#' + hash); } catch (_) {}
+    const [page] = hash.split('.');
+    show(page, hash.includes('.') ? hash : null, true);
+  });
+  addEventListener('popstate', () => route(false));
+  addEventListener('hashchange', () => route(false));
+  addEventListener('scroll', updateSpy, { passive: true });
+
+  // Mobile nav
+  const menuBtn = document.getElementById('menu-btn');
+  menuBtn.addEventListener('click', () => {
+    const open = document.body.classList.toggle('nav-open');
+    menuBtn.setAttribute('aria-expanded', String(open));
+  });
+
+  // Search index: one entry per page intro and per heading section
+  const index = [];
+  docs.forEach((doc) => {
+    const title = doc.querySelector('h1').textContent;
+    let entry = { doc: doc.id, page: title, heading: title, target: null, text: '' };
+    index.push(entry);
+    for (const el of doc.children) {
+      if (el.matches('.crumbs, .pager, h1')) continue;
+      if (el.matches('h2, h3')) {
+        entry = { doc: doc.id, page: title, heading: el.firstChild.textContent, target: el.id, text: '' };
+        index.push(entry);
+      } else {
+        const cells = el.querySelectorAll('td');
+        const text = cells.length ? [...cells].map((c) => c.textContent).join(' · ') : el.textContent;
+        entry.text += ' ' + text.replace(/\s+/g, ' ');
+      }
+    }
+  });
+
+  const dialog = document.getElementById('search-dialog');
+  const input = document.getElementById('search-input');
+  const results = document.getElementById('search-results');
+  let hits = [], sel = 0;
+  const esc = (s) => s.replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+  const reEsc = (s) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+
+  function highlight(text, terms) {
+    let out = esc(text);
+    terms.forEach((t) => { out = out.replace(new RegExp('(' + reEsc(esc(t)) + ')', 'gi'), '<mark>$1</mark>'); });
+    return out;
+  }
+
+  function search(q) {
+    const terms = q.toLowerCase().split(/\s+/).filter(Boolean);
+    if (!terms.length) {
+      hits = docs.slice(0, 8).map((d) => index.find((e) => e.doc === d.id && !e.target));
+    } else {
+      hits = index.map((e) => {
+        const h = e.heading.toLowerCase(), p = e.page.toLowerCase(), t = e.text.toLowerCase();
+        let score = 0;
+        for (const term of terms) {
+          const s = (h.includes(term) ? 10 : 0) + (p.includes(term) ? 4 : 0) + (t.includes(term) ? 2 + Math.min(3, t.split(term).length - 2) : 0);
+          if (!s) return null;
+          score += s;
+        }
+        return { ...e, score };
+      }).filter(Boolean).sort((a, b) => b.score - a.score).slice(0, 20);
+    }
+    sel = 0;
+    render(terms);
+  }
+
+  function snippet(text, terms) {
+    const t = text.trim();
+    if (!terms.length) return t.slice(0, 120) + (t.length > 120 ? '…' : '');
+    const i = Math.max(0, t.toLowerCase().indexOf(terms[0]));
+    const start = Math.max(0, i - 50);
+    return (start ? '…' : '') + t.slice(start, start + 150) + (t.length > start + 150 ? '…' : '');
+  }
+
+  function render(terms) {
+    if (!hits.length) {
+      results.innerHTML = `<li class="empty">No results. Try "tag", "metafield", "featured" or "free shipping".</li>`;
+      return;
+    }
+    results.innerHTML = hits.map((e, i) => `<li><a href="#${e.target || e.doc}" role="option" aria-selected="${i === sel}" data-i="${i}">
+      <span class="rp">${esc(e.page)}</span>
+      <span class="rh">${highlight(e.heading, terms)}</span>
+      <span class="rs">${highlight(snippet(e.text, terms), terms)}</span></a></li>`).join('');
+  }
+
+  function move(d) {
+    if (!hits.length) return;
+    sel = (sel + d + hits.length) % hits.length;
+    results.querySelectorAll('a').forEach((a, i) => a.setAttribute('aria-selected', String(i === sel)));
+    results.querySelectorAll('a')[sel].scrollIntoView({ block: 'nearest' });
+  }
+
+  function openSearch() {
+    if (!dialog.open) dialog.showModal();
+    input.value = ''; search(''); input.focus();
+  }
+  document.getElementById('search-btn').addEventListener('click', openSearch);
+  input.addEventListener('input', () => search(input.value));
+  input.addEventListener('keydown', (e) => {
+    if (e.key === 'ArrowDown') { e.preventDefault(); move(1); }
+    else if (e.key === 'ArrowUp') { e.preventDefault(); move(-1); }
+    else if (e.key === 'Enter') { e.preventDefault(); results.querySelectorAll('a')[sel]?.click(); }
+  });
+  results.addEventListener('click', (e) => { if (e.target.closest('a')) dialog.close(); });
+  dialog.addEventListener('click', (e) => { if (e.target === dialog) dialog.close(); });
+  document.addEventListener('keydown', (e) => {
+    if (root.classList.contains('locked')) return;
+    if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') { e.preventDefault(); openSearch(); }
+    else if (e.key === '/' && !dialog.open && !/input|textarea/i.test(document.activeElement.tagName)) { e.preventDefault(); openSearch(); }
+  });
+
+  // Password gate. The unlock is remembered in this browser, so page switches and reloads don't ask again.
+  // To change the password, put the new value's hash in PASSWORD_HASH (run cyrb53('new password') in the console).
+  const PASSWORD_HASH = 6241894420273743;
+  const KEY = 'gg-docs-unlocked';
+  function cyrb53(str) {
+    let h1 = 0xdeadbeef, h2 = 0x41c6ce57;
+    for (let i = 0; i < str.length; i++) {
+      const ch = str.charCodeAt(i);
+      h1 = Math.imul(h1 ^ ch, 2654435761);
+      h2 = Math.imul(h2 ^ ch, 1597334677);
+    }
+    h1 = Math.imul(h1 ^ (h1 >>> 16), 2246822507);
+    h1 ^= Math.imul(h2 ^ (h2 >>> 13), 3266489909);
+    h2 = Math.imul(h2 ^ (h2 >>> 16), 2246822507);
+    h2 ^= Math.imul(h1 ^ (h1 >>> 13), 3266489909);
+    return 4294967296 * (2097151 & h2) + (h1 >>> 0);
+  }
+  window.cyrb53 = cyrb53;
+  const root = document.documentElement;
+  const gateForm = document.getElementById('gate-form');
+  const gateInput = document.getElementById('gate-password');
+  const gateError = document.getElementById('gate-error');
+  if (root.classList.contains('locked')) gateInput.focus();
+  gateForm.addEventListener('submit', (e) => {
+    e.preventDefault();
+    if (cyrb53(gateInput.value.trim()) !== PASSWORD_HASH) {
+      gateError.textContent = 'That password is not right. Try again.';
+      gateInput.select();
+      return;
+    }
+    try { localStorage.setItem(KEY, '1'); } catch (_) {}
+    try { sessionStorage.setItem(KEY, '1'); } catch (_) {}
+    gateInput.value = ''; gateError.textContent = '';
+    root.classList.remove('locked');
+    route(false);
+  });
+  document.getElementById('lock-btn').addEventListener('click', () => {
+    try { localStorage.removeItem(KEY); sessionStorage.removeItem(KEY); } catch (_) {}
+    root.classList.add('locked');
+    gateInput.focus();
+  });
+
+  route(false);
+})();
+</script>
+</body>
+</html>
