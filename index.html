@@ -715,36 +715,6 @@ td code { white-space: nowrap; }
   <div class="callout warn"><span class="t">A new theme means starting again</span>If a store changes to a different theme, the builder does not move with it. It must be added again, and the cart grouping code must be written again for the new theme.</div>
   </article>
 
-<article class="doc" id="theme-updates" data-group="Stores">
-  <h1>Theme updates &amp; apps</h1>
-  <p class="lede">Two everyday things can break the builder: updating a store's theme, and installing an app that changes the cart.</p>
-
-  <h2>Updating a theme</h2>
-  <p>Theme vendors release new versions. Updating replaces the theme's files with fresh ones, and <strong>our cart grouping code is inside some of those files</strong>. So an update can remove it.</p>
-  <div class="table-wrap"><table>
-    <thead><tr><th>The store is on…</th><th>What an update does</th></tr></thead>
-    <tbody>
-      <tr><td>The older setup</td><td>All the cart grouping code is removed. A developer must write it in again.</td></tr>
-      <tr><td>The newer setup</td><td>Most of the cart grouping code stays. A developer must put back the one or two lines in the theme's cart files that render it.</td></tr>
-    </tbody>
-  </table></div>
-  <p>Either way, <strong>ask a developer to do theme updates</strong>. The safe way is:</p>
-  <ol class="steps">
-    <li>Look up the store in <a href="#partner-storefronts">Store by store</a> to see which setup it has.</li>
-    <li>Update a copy of the theme, never the live one.</li>
-    <li>Put the cart grouping code back.</li>
-    <li>Do <a href="#builder-cart">the cart test</a>, then publish.</li>
-  </ol>
-
-  <h2>Installing an app</h2>
-  <p>Most apps are fine. The risky ones are apps that <strong>change the cart</strong>: upsell apps, bundle apps, free gift apps and cart drawer apps. They can stop a glove showing as one cart line.</p>
-  <ol class="steps">
-    <li>Turn the new app on in a copy of the theme first.</li>
-    <li>Do the cart test with the app turned on.</li>
-    <li>If the glove no longer shows as one cart line, ask a developer to fix it before the app goes live.</li>
-  </ol>
-</article>
-
 <article class="doc" id="developer" data-group="Glove builder">
   <h1>Developer reference</h1>
   <p class="lede">This page is for developers. It has the file names and technical details the other pages leave out. It applies to every store.</p>
